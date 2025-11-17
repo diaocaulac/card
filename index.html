@@ -13,10 +13,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 
-  <!-- Feather Icons -->
+  <!-- Feather Icons (cho icon Website) -->
   <script src="https://unpkg.com/feather-icons"></script>
-  <link rel="icon" type="image/png" href="bds.jpg" />
-
+<link rel="icon" type="image/png" href="bds.jpg" />
   <style>
     :root{
       --red:#d62828;
@@ -169,13 +168,13 @@
     }
     .btn.touched::before,
     .btn:hover::before{ opacity:1; }
-    .btn svg, .btn i, .btn img{
+    .btn svg, .btn i{
       width:24px; height:24px; flex:0 0 24px;
       filter:drop-shadow(0 0 8px currentColor);
       transition:transform 0.3s;
     }
-    .btn.touched svg, .btn.touched i, .btn.touched img,
-    .btn:hover svg, .btn:hover i, .btn:hover img{ transform:scale(1.2) rotate(5deg); }
+    .btn.touched svg, .btn.touched i,
+    .btn:hover svg, .btn:hover i{ transform:scale(1.2) rotate(5deg); }
     .btn span strong{ 
       background:linear-gradient(135deg, var(--gold), #fff);
       -webkit-background-clip:text;
@@ -230,6 +229,18 @@
       .logo-3d{width:70px;height:70px;}
       .btn{padding:16px 18px; font-size:14.5px;}
     }
+    .zalo-btn img {
+    width: 24px;
+    height: 24px;
+    object-fit: cover;
+    margin-right: 6px;
+}
+.zalo-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
   </style>
 </head>
 <body>
@@ -254,11 +265,12 @@
       <span>Gọi: <strong>0832 595 868</strong></span>
     </a>
 
-    <!-- Zalo -->
-    <a class="btn" href="https://zalo.me/0832595868" target="_blank" rel="noopener">
-      <img src="zalo.jpg" alt="Zalo Icon" style="width:24px;height:24px;object-fit:contain;">
-      <span>Nhắn Zalo</span>
-    </a>
+    <!-- Zalo - Icon chính chủ -->
+    <a class="btn zalo-btn" href="https://zalo.me/0832595868" target="_blank" rel="noopener">
+    <img src="zalo.jpg" alt="Zalo Icon">
+    <span>Nhắn Zalo</span>
+</a>
+
 
     <!-- Facebook -->
     <a class="btn" href="https://www.facebook.com/diaocaulac" target="_blank" rel="noopener">
@@ -268,18 +280,19 @@
       <span>Fanpage Facebook</span>
     </a>
 
-    <!-- Website -->
+    <!-- Website Âu Lạc -->
     <a class="btn" href="https://diaocaulac.com.vn" target="_blank" rel="noopener">
       <i data-feather="globe"></i>
       <span>Website Âu Lạc</span>
     </a>
 
+    <!-- Website Eco Palace -->
     <a class="btn" href="https://ecopalacedaklak.org/" target="_blank" rel="noopener">
       <i data-feather="globe"></i>
       <span>Website Eco Palace</span>
     </a>
 
-    <!-- Maps -->
+    <!-- Google Maps -->
     <a class="btn" href="https://maps.app.goo.gl/3Xv4xSLdKYa8kRiV9" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0z"/>
@@ -288,7 +301,6 @@
       <span>Định vị Google Maps</span>
     </a>
   </div>
-
   <div class="footer">
     © <span id="year"></span> Địa Ốc Âu Lạc — Hotline: <strong>0832 595 868</strong>
   </div>
@@ -297,6 +309,8 @@
 <script>
   // Năm tự động
   document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Khởi tạo Feather Icons
   feather.replace();
 
   // Three.js Background
@@ -339,6 +353,17 @@
   const points = new THREE.Points(geometry, material);
   scene.add(points);
 
+  // Touch & Mouse
+  let mouseX = 0, mouseY = 0;
+  const handleMove = (e) => {
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    mouseX = (clientX / window.innerWidth) * 2 - 1;
+    mouseY = -(clientY / window.innerHeight) * 2 + 1;
+  };
+  document.addEventListener('mousemove', handleMove);
+  document.addEventListener('touchmove', handleMove, { passive: true });
+
   // Animation loop
   let ticking = false;
   function animate() {
@@ -347,6 +372,11 @@
     requestAnimationFrame(() => {
       points.rotation.x += 0.0003;
       points.rotation.y += 0.0005;
+
+      camera.position.x += (mouseX * 2 - camera.position.x) * 0.03;
+      camera.position.y += (mouseY * 2 - camera.position.y) * 0.03;
+      camera.lookAt(0, 0, 0);
+
       renderer.render(scene, camera);
       ticking = false;
     });
@@ -362,78 +392,22 @@
     feather.replace();
   });
 
-  // GSAP Card
+  // GSAP Tilt Card
   const card = document.getElementById('card');
   let isTouching = false;
 
-  // === TILT THEO ĐIỆN THOẠI (Device Orientation) ===
-  let hasPermission = false;
-  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
-
-  if (isIOS) {
-    // iOS yêu cầu nút bấm để bật cảm biến
-    const btn = document.createElement('button');
-    btn.textContent = 'Bật cảm biến nghiêng';
-    btn.style.position = 'fixed';
-    btn.style.bottom = '20px';
-    btn.style.left = '50%';
-    btn.style.transform = 'translateX(-50%)';
-    btn.style.padding = '12px 24px';
-    btn.style.background = 'rgba(214,40,40,0.8)';
-    btn.style.color = '#fff';
-    btn.style.border = 'none';
-    btn.style.borderRadius = '12px';
-    btn.style.zIndex = '100';
-    btn.style.fontFamily = 'Inter';
-    btn.style.fontSize = '14px';
-    document.body.appendChild(btn);
-
-    btn.onclick = () => {
-      DeviceOrientationEvent.requestPermission()
-        .then(response => {
-          if (response === 'granted') {
-            hasPermission = true;
-            btn.remove();
-            setupDeviceOrientation();
-          }
-        })
-        .catch(console.error);
-    };
-  } else {
-    // Android: tự động bật
-    hasPermission = true;
-    setupDeviceOrientation();
-  }
-
-  function setupDeviceOrientation() {
-    window.addEventListener('deviceorientation', (e) => {
-      if (!hasPermission || isTouching) return;
-
-      const beta = e.beta;  // X axis (-180 to 180)
-      const gamma = e.gamma; // Y axis (-90 to 90)
-
-      if (beta !== null && gamma !== null) {
-        const rotateX = gamma * 0.5; // nghiêng lên/xuống
-        const rotateY = beta * 0.5;  // nghiêng trái/phải
-        gsap.to(card, { rotationX: -rotateX, rotationY: rotateY, ease: "none", duration: 0.1 });
-      }
-    });
-  }
-
-  // === CHUỘT & CẢM ỨNG ===
   const handleStart = (e) => {
     isTouching = true;
     card.classList.add('touched');
+    handleMove(e);
   };
   const handleEnd = () => {
     isTouching = false;
     card.classList.remove('touched');
-    if (!hasPermission) {
-      gsap.to(card, { rotationY: 0, rotationX: 0, ease: "elastic.out(1,0.3)", duration: 1.2 });
-    }
+    gsap.to(card, { rotationY: 0, rotationX: 0, ease: "elastic.out(1,0.3)", duration: 1.2 });
   };
   const handleMoveTilt = (e) => {
-    if (!isTouching || hasPermission) return;
+    if (!isTouching) return;
     const rect = card.getBoundingClientRect();
     const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left - rect.width / 2;
     const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top - rect.height / 2;
@@ -447,7 +421,7 @@
   card.addEventListener('touchend', handleEnd);
 
   card.addEventListener('mousemove', (e) => {
-    if (isTouching || hasPermission) return;
+    if (isTouching) return;
     handleMoveTilt(e);
   });
   card.addEventListener('mouseleave', handleEnd);
@@ -463,7 +437,7 @@
   });
 
   // Touch feedback
-  document.querySelectorAll('.btn').forEach(el => {
+  document.querySelectorAll('.btn, .qr-3d').forEach(el => {
     el.addEventListener('touchstart', () => el.classList.add('touched'));
     el.addEventListener('touchend', () => setTimeout(() => el.classList.remove('touched'), 150));
   });
