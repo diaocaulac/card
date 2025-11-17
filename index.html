@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Địa Ốc Âu Lạ<!--  --></title>
+  <meta name="description" content="Liên hệ Địa Ốc Âu Lạc — Hotline, Zalo, Fanpage, Website, Google Maps" />
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  
+  <!-- Three.js + GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <!-- Feather Icons (cho icon Website) -->
+  <script src="https://unpkg.com/feather-icons"></script>
+<link rel="icon" type="image/png" href="bds.jpg" />
+  <style>
+    :root{
+      --red:#d62828;
+      --red-dark:#b91d1d;
+      --gold:#f4c430;
+      --dark:#0f0f0f;
+      --bg:#0a0a0a;
+      --card-bg: rgba(255,255,255,0.05);
+      --glass: rgba(255,255,255,0.08);
+      --radius:24px;
+      --transition: all 0.4s cubic-bezier(0.23,1,0.32,1);
+      --font-main: 'Inter', sans-serif;
+      --font-title: 'Playfair Display', serif;
+    }
+    *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+    html, body{
+      height:100%; width:100%; margin:0; padding:0;
+      overflow:hidden;
+      touch-action: pan-y;
+    }
+    body{
+      background:var(--bg);
+      color:#fff;
+      font-family:var(--font-main);
+      perspective:1200px;
+      -webkit-font-smoothing: antialiased;
+    }
+    canvas{
+      position:fixed; top:0; left:0; width:100%; height:100%; z-index:0;
+      will-change: transform;
+    }
+
+    /* Floating 3D Card */
+    .floating-card{
+      position:absolute;
+      top:50%; left:50%;
+      transform:translate(-50%, -50%) translateZ(0);
+      width:92vw; max-width:420px; min-width:300px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border:1px solid rgba(255,255,255,0.1);
+      border-radius:var(--radius);
+      overflow:hidden;
+      box-shadow: 
+        0 20px 40px rgba(0,0,0,0.3),
+        0 0 100px rgba(214,40,40,0.15),
+        inset 0 0 60px rgba(255,255,255,0.05);
+      z-index:10;
+      transform-style: preserve-3d;
+      will-change: transform;
+      user-select: none;
+    }
+    .floating-card::before{
+      content:'';
+      position:absolute;
+      inset:0;
+      background:linear-gradient(135deg, transparent, rgba(255,255,255,0.08));
+      border-radius:var(--radius);
+      pointer-events:none;
+      opacity:0;
+      transition:opacity 0.5s;
+    }
+    .floating-card:hover::before,
+    .floating-card.touched::before{ opacity:1; }
+
+    /* Header */
+    .header{
+      padding:32px 24px 20px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+      transform-style: preserve-3d;
+    }
+    .header::after{
+      content:'';
+      position:absolute;
+      top:0; left:0; right:0; bottom:0;
+      background:radial-gradient(circle at 50% 0%, rgba(214,40,40,0.3), transparent 70%);
+      pointer-events:none;
+    }
+    .logo-3d{
+      width:80px; height:80px;
+      margin:0 auto 14px;
+      position:relative;
+      transform-style: preserve-3d;
+      animation: float 6s ease-in-out infinite;
+    }
+    .logo-3d img{
+      width:100%; height:100%; object-fit:contain;
+      border-radius:16px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.4);
+      transform:translateZ(30px);
+    }
+    .title{
+      font-family:var(--font-title);
+      font-size:24px;
+      font-weight:700;
+      letter-spacing:-0.7px;
+      background:linear-gradient(135deg, #fff, var(--gold));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      transform:translateZ(20px);
+    }
+    .subtitle{
+      font-size:13.5px;
+      opacity:0.9;
+      margin-top:5px;
+      transform:translateZ(15px);
+    }
+
+    /* Buttons */
+    .btn-list{
+      padding:0 24px 16px;
+      display:grid; gap:14px;
+    }
+    .btn{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      padding:18px 20px;
+      border-radius:16px;
+      text-decoration:none;
+      background: var(--glass);
+      border:1px solid rgba(255,255,255,0.15);
+      color:#fff;
+      font-weight:600;
+      font-size:15px;
+      position:relative;
+      overflow:hidden;
+      transform-style: preserve-3d;
+      transition:var(--transition);
+      box-shadow: 
+        0 8px 20px rgba(0,0,0,0.2),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+      min-height:56px;
+      -webkit-tap-highlight-color: rgba(214,40,40,0.3);
+    }
+    .btn:active{
+      transform:translateY(1px) translateZ(10px);
+      box-shadow:0 4px 12px rgba(214,40,40,0.3);
+    }
+    .btn::before{
+      content:'';
+      position:absolute;
+      inset:0;
+      background:linear-gradient(135deg, rgba(214,40,40,0.3), transparent);
+      opacity:0;
+      transition:opacity 0.4s;
+    }
+    .btn.touched::before,
+    .btn:hover::before{ opacity:1; }
+    .btn svg, .btn i{
+      width:24px; height:24px; flex:0 0 24px;
+      filter:drop-shadow(0 0 8px currentColor);
+      transition:transform 0.3s;
+    }
+    .btn.touched svg, .btn.touched i,
+    .btn:hover svg, .btn:hover i{ transform:scale(1.2) rotate(5deg); }
+    .btn span strong{ 
+      background:linear-gradient(135deg, var(--gold), #fff);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    /* QR */
+    .qr-3d{
+      margin:20px 24px;
+      padding:18px;
+      background: var(--glass);
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,0.15);
+      text-align:center;
+      transform-style: preserve-3d;
+      box-shadow:0 10px 30px rgba(0,0,0,0.25);
+    }
+    .qr-3d img{
+      width:110px; height:110px;
+      border-radius:12px;
+      border:2px solid var(--gold);
+      box-shadow:0 8px 25px rgba(0,0,0,0.4);
+      transform:translateZ(30px);
+      transition:transform 0.5s;
+    }
+    .qr-3d.touched img,
+    .qr-3d:hover img{ transform:translateZ(50px) scale(1.1); }
+    .qr-text{
+      margin-top:10px;
+      font-size:13px;
+      opacity:0.9;
+      transform:translateZ(20px);
+    }
+
+    /* Footer */
+    .footer{
+      padding:14px 24px;
+      text-align:center;
+      font-size:12.5px;
+      color:rgba(255,255,255,0.7);
+      border-top:1px solid rgba(255,255,255,0.1);
+      transform:translateZ(10px);
+    }
+
+    @keyframes float {
+      0%, 100% { transform:translateY(0) rotateX(0); }
+      50% { transform:translateY(-16px) rotateX(4deg); }
+    }
+
+    @media (max-width:380px){
+      .title{font-size:22px;}
+      .logo-3d{width:70px;height:70px;}
+      .btn{padding:16px 18px; font-size:14.5px;}
+    }
+    .zalo-btn img {
+    width: 24px;
+    height: 24px;
+    object-fit: cover;
+    margin-right: 6px;
+}
+.zalo-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+  </style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="floating-card" id="card">
+  <div class="header">
+    <div class="logo-3d">
+      <img src="bds-removebg-preview.png" alt="Logo 3D" />
+    </div>
+    <div class="title">Địa Ốc Âu Lạc</div>
+    <div class="subtitle">Mua đất mua nhà — Nhớ đến Âu Lạc</div>
+  </div>
+
+  <div class="btn-list">
+    <!-- Hotline -->
+    <a class="btn" href="tel:0832595868">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.08 4.18 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.72c.12.99.33 1.95.62 2.86a2 2 0 0 1-.45 2.11L8.09 10.91a16 16 0 0 0 6 6l1.21-1.21a2 2 0 0 1 2.11-.45c.9.29 1.87.5 2.86.62A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      <span>Gọi: <strong>0832 595 868</strong></span>
+    </a>
+
+    <!-- Zalo - Icon chính chủ -->
+    <a class="btn zalo-btn" href="https://zalo.me/0832595868" target="_blank" rel="noopener">
+    <img src="zalo.jpg" alt="Zalo Icon">
+    <span>Nhắn Zalo</span>
+</a>
+
+
+    <!-- Facebook -->
+    <a class="btn" href="https://www.facebook.com/diaocaulac" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+      </svg>
+      <span>Fanpage Facebook</span>
+    </a>
+
+    <!-- Website Âu Lạc -->
+    <a class="btn" href="https://diaocaulac.com.vn" target="_blank" rel="noopener">
+      <i data-feather="globe"></i>
+      <span>Website Âu Lạc</span>
+    </a>
+
+    <!-- Website Eco Palace -->
+    <a class="btn" href="https://ecopalacedaklak.org/" target="_blank" rel="noopener">
+      <i data-feather="globe"></i>
+      <span>Website Eco Palace</span>
+    </a>
+
+    <!-- Google Maps -->
+    <a class="btn" href="https://maps.app.goo.gl/3Xv4xSLdKYa8kRiV9" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 10c0 7-9 12-9 12S3 17 3 10a9 9 0 1 1 18 0z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </svg>
+      <span>Định vị Google Maps</span>
+    </a>
+  </div>
+  <div class="footer">
+    © <span id="year"></span> Địa Ốc Âu Lạc — Hotline: <strong>0832 595 868</strong>
+  </div>
+</div>
+
+<script>
+  // Năm tự động
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Khởi tạo Feather Icons
+  feather.replace();
+
+  // Three.js Background
+  const canvas = document.getElementById('bg');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 5;
+
+  const geometry = new THREE.BufferGeometry();
+  const count = window.innerWidth < 480 ? 1200 : 1800;
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+
+  for(let i = 0; i < count * 3; i += 3){
+    const radius = 8;
+    positions[i] = (Math.random() - 0.5) * radius;
+    positions[i+1] = (Math.random() - 0.5) * radius;
+    positions[i+2] = (Math.random() - 0.5) * radius;
+
+    const color = new THREE.Color();
+    color.setHSL(0.02 + Math.random() * 0.05, 0.8, 0.6);
+    colors[i] = color.r; colors[i+1] = color.g; colors[i+2] = color.b;
+  }
+
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const material = new THREE.PointsMaterial({
+    size: window.innerWidth < 480 ? 0.06 : 0.05,
+    vertexColors: true,
+    blending: THREE.AdditiveBlending,
+    transparent: true,
+    depthWrite: false
+  });
+
+  const points = new THREE.Points(geometry, material);
+  scene.add(points);
+
+  // Touch & Mouse
+  let mouseX = 0, mouseY = 0;
+  const handleMove = (e) => {
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    mouseX = (clientX / window.innerWidth) * 2 - 1;
+    mouseY = -(clientY / window.innerHeight) * 2 + 1;
+  };
+  document.addEventListener('mousemove', handleMove);
+  document.addEventListener('touchmove', handleMove, { passive: true });
+
+  // Animation loop
+  let ticking = false;
+  function animate() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      points.rotation.x += 0.0003;
+      points.rotation.y += 0.0005;
+
+      camera.position.x += (mouseX * 2 - camera.position.x) * 0.03;
+      camera.position.y += (mouseY * 2 - camera.position.y) * 0.03;
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+      ticking = false;
+    });
+  }
+  animate();
+  setInterval(animate, 16);
+
+  // Resize
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    feather.replace();
+  });
+
+  // GSAP Tilt Card
+  const card = document.getElementById('card');
+  let isTouching = false;
+
+  const handleStart = (e) => {
+    isTouching = true;
+    card.classList.add('touched');
+    handleMove(e);
+  };
+  const handleEnd = () => {
+    isTouching = false;
+    card.classList.remove('touched');
+    gsap.to(card, { rotationY: 0, rotationX: 0, ease: "elastic.out(1,0.3)", duration: 1.2 });
+  };
+  const handleMoveTilt = (e) => {
+    if (!isTouching) return;
+    const rect = card.getBoundingClientRect();
+    const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left - rect.width / 2;
+    const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top - rect.height / 2;
+    const rotateY = x / rect.width * 25;
+    const rotateX = -y / rect.height * 25;
+    gsap.to(card, { rotationY, rotationX, ease: "power2.out", duration: 0.4 });
+  };
+
+  card.addEventListener('touchstart', handleStart, { passive: true });
+  card.addEventListener('touchmove', handleMoveTilt, { passive: true });
+  card.addEventListener('touchend', handleEnd);
+
+  card.addEventListener('mousemove', (e) => {
+    if (isTouching) return;
+    handleMoveTilt(e);
+  });
+  card.addEventListener('mouseleave', handleEnd);
+
+  // Entrance
+  gsap.from(card, {
+    y: 300,
+    opacity: 0,
+    rotationX: -30,
+    duration: 1.2,
+    ease: "back.out(1.7)",
+    delay: 0.3
+  });
+
+  // Touch feedback
+  document.querySelectorAll('.btn, .qr-3d').forEach(el => {
+    el.addEventListener('touchstart', () => el.classList.add('touched'));
+    el.addEventListener('touchend', () => setTimeout(() => el.classList.remove('touched'), 150));
+  });
+</script>
+</body>
+</html>
